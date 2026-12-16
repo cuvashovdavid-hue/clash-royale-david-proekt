@@ -394,4 +394,35 @@ function loadDeck(di){
 renderDeck();renderCards();renderArenas();renderReady();
 </script>
 </body>
-</html>
+</html><script>
+(function () {
+  function fixImages() {
+    var FANDOM = 'https://clashroyale.fandom.com/wiki/Special:FilePath/';
+    var extra = {
+      ronin:  ['RoninCard.png', 'Ronin.png', 'Ronin card render.png'],
+      minion: ['MinionGiantCard.png', 'Minion Giant.png', 'Minion Giant card render.png'],
+      log:    ['The Log card render.png', 'The Log.png']
+    };
+    document.querySelectorAll('img').forEach(function (im) {
+      var src = im.getAttribute('src') || '';
+      if (!/liquipedia/i.test(src)) return; // трогаем только сломанные картинки
+      var m = src.match(/([^\/?#]+)\.(png|jpe?g|webp)/i);
+      var files = m ? [decodeURIComponent(m[1]) + '.' + m[2].toLowerCase()] : [];
+      var key = /ronin/i.test(src) ? 'ronin'
+              : (/minion/i.test(src) && /giant/i.test(src)) ? 'minion'
+              : /log/i.test(src) ? 'log' : '';
+      if (key) files = files.concat(extra[key]);
+      if (!files.length) return;
+      var i = 0;
+      im.onerror = function () {
+        i++;
+        if (i < files.length) im.src = FANDOM + encodeURIComponent(files[i]);
+      };
+      im.src = FANDOM + encodeURIComponent(files[0]);
+    });
+  }
+  if (document.readyState === 'complete') fixImages();
+  else window.addEventListener('load', fixImages);
+  setTimeout(fixImages, 2000);
+})();
+</script>
